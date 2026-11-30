@@ -73,14 +73,27 @@ h1 em{font-style:italic;color:var(--bone-dim)}
 .status{font:13px/1.4 var(--mono);color:var(--bone);margin:10px 0 0;min-height:1.4em}
 
 .dial{position:relative;margin:6px 0 10px}
-.scale{position:relative;height:86px;border-radius:6px;overflow:hidden;
+.scale{position:relative;height:184px;cursor:crosshair;touch-action:none;border-radius:6px;overflow:hidden;
   background:linear-gradient(180deg,#201316,#170c0f);border:1px solid var(--line)}
 .wear{position:absolute;top:0;bottom:0;width:120px;transform:translateX(-50%);
   background:radial-gradient(closest-side,rgba(241,230,214,.13),transparent);pointer-events:none}
 .tick{position:absolute;bottom:0;width:1px;background:var(--bone);transform:translateX(-50%)}
 .tick.maj{height:30px}.tick.min{height:14px}
-.tlabel{position:absolute;top:12px;transform:translateX(-50%);font:11px/1 var(--mono);color:var(--bone-dim)}
-.tlabel.home{color:var(--phos);top:auto;bottom:36px}
+.tlabel{position:absolute;top:138px;transform:translateX(-50%);font:11px/1 var(--mono);color:var(--bone-dim)}
+.tlabel.home{color:var(--phos)}
+#fall{position:absolute;left:0;top:0;width:100%;height:128px;display:block;border-bottom:1px solid var(--line)}
+.fall-tag{position:absolute;left:10px;top:8px;font:10px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--bone-dim);background:rgba(18,9,12,.7);padding:4px 6px;border-radius:2px;pointer-events:none}
+#scope{width:180px;height:48px;border:1px solid var(--line);border-radius:4px;background:#0b0507;
+  background-image:linear-gradient(rgba(157,255,122,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(157,255,122,.07) 1px,transparent 1px);background-size:18px 12px}
+.knob{width:64px;height:64px;border-radius:50%;flex:none;cursor:grab;touch-action:none;
+  background:repeating-conic-gradient(from 0deg,#2a1b1f 0 6deg,#1a0f12 6deg 12deg);
+  border:2px solid rgba(241,230,214,.35);box-shadow:0 6px 16px #000, inset 0 0 0 7px #170c0f;position:relative}
+.knob:active{cursor:grabbing}
+.knob i{position:absolute;left:50%;top:6px;width:3px;height:18px;margin-left:-1.5px;background:var(--ink);border-radius:2px;box-shadow:0 0 8px rgba(255,92,97,.7)}
+.rx{animation:warm 1.6s ease-out}
+@keyframes warm{0%{filter:brightness(.15) saturate(0)}55%{filter:brightness(1.25) saturate(1.2)}100%{filter:none}}
+.found{animation:rise .7s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .needle{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);transform:translateX(-50%);
   box-shadow:0 0 12px rgba(255,92,97,.7);pointer-events:none}
 .needle::before{content:"";position:absolute;top:-1px;left:-5px;border:6px solid transparent;border-top-color:var(--ink)}
@@ -151,6 +164,10 @@ footer p{margin:0}
         <div class="freq"><span id="freq">--.--</span><small>MHz</small></div>
       </div>
       <div>
+        <p class="label">Carrier</p>
+        <canvas id="scope" width="360" height="96" aria-hidden="true"></canvas>
+      </div>
+      <div>
         <p class="label">Signal</p>
         <div class="meter" id="meter" aria-hidden="true"></div>
       </div>
@@ -159,6 +176,8 @@ footer p{margin:0}
 
     <div class="dial">
       <div class="scale" id="scale" aria-hidden="true">
+        <canvas id="fall" width="270" height="64"></canvas>
+        <span class="fall-tag">Waterfall · 3–30 MHz</span>
         <div class="wear" id="wear"></div>
         <div class="needle" id="needle"></div>
       </div>
@@ -166,6 +185,7 @@ footer p{margin:0}
       <input type="range" id="tuner" min="3" max="30" step="0.01" value="10">
     </div>
     <div class="controls">
+      <div class="knob" id="knob" aria-hidden="true" title="Twist to tune"><i></i></div>
       <button class="btn" id="scan" type="button">Scan for the last broadcast</button>
       <span class="hint">Drag the dial · <kbd>←</kbd><kbd>→</kbd> fine · <kbd>Shift</kbd> coarse</span>
     </div>
@@ -345,6 +365,9 @@ footer p{margin:0}
     const locked = Math.abs(f - (st.f + (st.id === "lost" ? drift : 0))) < 0.1;
     $("freq").textContent = f.toFixed(2);
     $("needle").style.left = pct(f) + "%";
+    knobEl.style.transform = `rotate(${((f - MIN) / (MAX - MIN)) * 540 - 270}deg)`;
+    lastS = s; lastLocked = locked;
+    if (reduce.matches) drawScope();
     const lit = locked ? 12 : Math.round(s * 11);
     bars.forEach((b, i) => { b.classList.toggle("on", i < lit); b.classList.toggle("hot", locked && i >= 9); });
     tuner.setAttribute("aria-valuetext", `${f.toFixed(2)} megahertz, signal ${Math.round((locked ? 1 : s) * 100)} percent`);
@@ -370,7 +393,7 @@ footer p{margin:0}
     else status.textContent = s > 0.6 ? "Voices under the static. Almost there." : s > 0.2 ? "Something faint. Keep tuning." : "Static. Keep tuning.";
 
     if (locked && lockedId !== st.id) onLock(st);
-    if (!locked && lockedId) { lockedId = null; transcript.setAttribute("aria-hidden","true"); $("transcriptSr").hidden = false; }
+    if (!locked && lockedId) { lockedId = null; hush(); transcript.setAttribute("aria-hidden","true"); $("transcriptSr").hidden = false; }
     audioUpdate(s, locked);
   }
 
@@ -378,6 +401,7 @@ footer p{margin:0}
     lockedId = st.id;
     transcript.removeAttribute("aria-hidden");
     $("transcriptSr").hidden = true;
+    speak(st);
     $("live").textContent = st.id === "lost" ? "Signal locked. Final broadcast recovered." : `Locked onto ${st.name}.`;
     if (st.id === "lost" && !everLocked) {
       everLocked = true;
@@ -388,6 +412,85 @@ footer p{margin:0}
       $("memo").textContent = "Recovered. Whatever was here is gone, but the routes below still lead somewhere real.";
     }
   }
+
+  // ---------- waterfall spectrogram: every station leaves a trace ----------
+  const fall = $("fall"), fx = fall.getContext("2d"), FW = fall.width, FH = fall.height;
+  const row = fx.createImageData(FW, 1);
+  const ghosts = Array.from({ length: 7 }, () => 3.5 + R() * 26);   // long-dead neighbours, barely there
+  const STOPS = [[0,18,9,12],[.3,70,16,24],[.55,255,92,97],[.8,241,230,214],[1,157,255,122]];
+  function heat(v){
+    v = Math.min(1, Math.max(0, v));
+    for (let i = 1; i < STOPS.length; i++) if (v <= STOPS[i][0]) {
+      const a = STOPS[i-1], b = STOPS[i], k = (v - a[0]) / (b[0] - a[0]);
+      return [a[1] + (b[1]-a[1])*k, a[2] + (b[2]-a[2])*k, a[3] + (b[3]-a[3])*k];
+    }
+    return STOPS[STOPS.length-1].slice(1);
+  }
+  const gauss = (d, w) => Math.exp(-(d*d) / (2*w*w));
+  function fallRow(t, still){
+    const lostAmp = still ? 0.8 : 0.3 + 0.6 * Math.max(0, Math.sin(t / 900 + Math.sin(t / 2300))) ** 3;
+    const secretAmp = still ? 0 : (Math.sin(t / 3100) > 0.985 ? 0.85 : 0);
+    const d = row.data;
+    for (let x = 0; x < FW; x++) {
+      const f = MIN + (x / (FW - 1)) * (MAX - MIN);
+      let v = Math.random() * 0.26;
+      for (const g of ghosts) v += 0.14 * gauss(f - g, 0.05) * Math.random();
+      v += 0.75 * gauss(f - HOME_F, 0.06);
+      v += lostAmp * gauss(f - (target + drift), 0.09);
+      v += secretAmp * gauss(f - SECRET_F, 0.05);
+      const [r, g, b] = heat(v);
+      d[x*4] = r; d[x*4+1] = g; d[x*4+2] = b; d[x*4+3] = 255;
+    }
+    return row;
+  }
+  function drawFall(t){
+    fx.drawImage(fall, 0, 0, FW, FH - 1, 0, 1, FW, FH - 1);
+    fx.putImageData(fallRow(t, false), 0, 0);
+  }
+  for (let y = 0; y < FH; y++) fx.putImageData(fallRow(y * 40, reduce.matches), 0, y);
+
+  // ---------- oscilloscope: noise becomes a clean carrier as you lock ----------
+  const scope = $("scope"), sx = scope.getContext("2d");
+  let lastS = 0, lastLocked = false, phase = 0;
+  function drawScope(){
+    const W = scope.width, H = scope.height, mid = H / 2, s = lastLocked ? 1 : lastS;
+    sx.clearRect(0, 0, W, H);
+    sx.lineWidth = 3; sx.strokeStyle = lastLocked ? "#9dff7a" : s > 0.2 ? "#c9e8b8" : "#7d6f68";
+    sx.shadowColor = "rgba(157,255,122,.8)"; sx.shadowBlur = lastLocked ? 10 : 4;
+    sx.beginPath();
+    phase += 0.35;
+    for (let x = 0; x <= W; x += 3) {
+      const y = mid + (H * 0.38) * (s * Math.sin(x * 0.07 + phase) + (1 - s) * (Math.random() * 2 - 1) * 0.85);
+      x ? sx.lineTo(x, y) : sx.moveTo(x, y);
+    }
+    sx.stroke();
+  }
+
+  // ---------- the rotary knob: one and a half turns end to end ----------
+  const knobEl = $("knob");
+  knobEl.addEventListener("pointerdown", (e) => {
+    cancelScan(); knobEl.setPointerCapture(e.pointerId);
+    const r = knobEl.getBoundingClientRect(), cxk = r.left + r.width / 2, cyk = r.top + r.height / 2;
+    let prev = Math.atan2(e.clientY - cyk, e.clientX - cxk);
+    const mv = (ev) => {
+      const a = Math.atan2(ev.clientY - cyk, ev.clientX - cxk);
+      let d = a - prev; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; prev = a;
+      tuner.value = Math.min(MAX, Math.max(MIN, +tuner.value + d * (180 / Math.PI) * 0.025)).toFixed(2); render();
+    };
+    const up = () => { knobEl.removeEventListener("pointermove", mv); knobEl.removeEventListener("pointerup", up); };
+    knobEl.addEventListener("pointermove", mv); knobEl.addEventListener("pointerup", up);
+  });
+
+  // ---------- the operator's voice (only with sound on) ----------
+  let soundOn = false;
+  function speak(st){
+    if (!soundOn || !("speechSynthesis" in window) || !st) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(st.lines.map(l => l[1]).join(" ").replace(/ \/ /g, ", ").replace(/—/g, ""));
+    u.rate = 0.82; u.pitch = 0.5; u.volume = 0.85;
+    speechSynthesis.speak(u);
+  }
+  const hush = () => { if ("speechSynthesis" in window) speechSynthesis.cancel(); };
 
   // ---------- controls ----------
   tuner.addEventListener("input", () => { cancelScan(); render(); });
@@ -432,7 +535,7 @@ footer p{margin:0}
   function loop(now){
     if (!reduce.matches && !document.hidden) {
       drift = Math.sin(now / 5200) * 0.04;
-      if (now - last > 70) { last = now; noise(); if (!lockedId || lockedId === "lost") render(); }
+      if (now - last > 60) { last = now; noise(); drawFall(now); if (!lockedId || lockedId === "lost") render(); drawScope(); }
     }
     requestAnimationFrame(loop);
   }
@@ -467,6 +570,8 @@ footer p{margin:0}
       render();
     }
     if (ac) on ? ac.resume() : ac.suspend();
+    soundOn = on;
+    if (on && lockedId) speak(STATIONS.find(s => s.id === lockedId)); else if (!on) hush();
   });
 
   render();
