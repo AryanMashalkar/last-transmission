@@ -15,6 +15,7 @@ When you land on one, you get a **shortwave receiver** instead of a dead end. Th
 The receiver has:
 
 - **A live waterfall spectrogram** (3–30 MHz), the scrolling display real radio operators use. The dead station shows up as a ghostly trace that flickers in and out. The home carrier is a steady line, long-dead neighbours leave faint smudges, and one unlisted channel surfaces only once in a while. Click a trace to tune to it.
+- **The dead station writes in the spectrum.** Real shortwave operators have hidden pictures and text in their signals. Here, the moment you lock on, the words of your broken URL scroll down the waterfall out of the static, followed by `HOME IS 4.04`. While you're still searching, a faint `404` ghosts in now and then at the station's frequency: a clue written in the dark. Each hidden channel writes its own message.
 - **A phosphor oscilloscope.** Its trace goes from noise to a clean sine wave as you lock on.
 - **A rotary knob** you can twist, plus a slider, arrow keys, scroll wheel and a Scan button.
 - **The operator's voice.** With sound on, the recovered broadcast is read aloud by a slowed, low-pitched synthetic voice (Web Speech API).

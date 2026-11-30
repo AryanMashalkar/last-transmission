@@ -82,7 +82,7 @@ h1 em{font-style:italic;color:var(--bone-dim)}
 .tlabel{position:absolute;top:138px;transform:translateX(-50%);font:11px/1 var(--mono);color:var(--bone-dim)}
 .tlabel.home{color:var(--phos)}
 #fall{position:absolute;left:0;top:0;width:100%;height:128px;display:block;border-bottom:1px solid var(--line)}
-.fall-tag{position:absolute;left:10px;top:8px;font:10px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--bone-dim);background:rgba(18,9,12,.7);padding:4px 6px;border-radius:2px;pointer-events:none}
+.fall-tag{position:absolute;right:8px;top:106px;font:10px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--bone-dim);background:rgba(18,9,12,.7);padding:4px 6px;border-radius:2px;pointer-events:none}
 #scope{width:180px;height:48px;border:1px solid var(--line);border-radius:4px;background:#0b0507;
   background-image:linear-gradient(rgba(157,255,122,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(157,255,122,.07) 1px,transparent 1px);background-size:18px 12px}
 .knob{width:64px;height:64px;border-radius:50%;flex:none;cursor:grab;touch-action:none;
@@ -402,6 +402,7 @@ footer p{margin:0}
     transcript.removeAttribute("aria-hidden");
     $("transcriptSr").hidden = true;
     speak(st);
+    spectrumFor(st.id); lastWrite = performance.now();
     $("live").textContent = st.id === "lost" ? "Signal locked. Final broadcast recovered." : `Locked onto ${st.name}.`;
     if (st.id === "lost" && !everLocked) {
       everLocked = true;
@@ -427,7 +428,25 @@ footer p{margin:0}
     return STOPS[STOPS.length-1].slice(1);
   }
   const gauss = (d, w) => Math.exp(-(d*d) / (2*w*w));
-  function fallRow(t, still){
+  // writing in the spectrum: text is fed into the waterfall one pixel row at a time, so it scrolls down out of the static
+  const textQ = [];
+  function writeSpectrum(str, centerF, amp){
+    const TH = 12, off = document.createElement("canvas"); off.width = FW; off.height = TH;
+    const c = off.getContext("2d");
+    c.font = "bold 10px ui-monospace,Consolas,monospace"; c.textBaseline = "top"; c.fillStyle = "#fff";
+    const w = c.measureText(str).width;
+    const x = Math.max(2, Math.min(FW - w - 2, ((centerF - MIN) / (MAX - MIN)) * FW - w / 2));
+    c.fillText(str, x, 1);
+    const px = c.getImageData(0, 0, FW, TH).data;
+    for (let y = TH - 1; y >= 0; y--) {          // bottom row first: it scrolls down and ends up lowest
+      const r = new Float32Array(FW);
+      for (let i = 0; i < FW; i++) r[i] = (px[(y * FW + i) * 4 + 3] / 255) * amp;
+      textQ.push(r);
+    }
+    for (let i = 0; i < 5; i++) textQ.push(null);
+    if (reduce.matches) while (textQ.length) drawFall(0);   // no scrolling: print it in one go
+  }
+  function fallRow(t, still, ex){
     const lostAmp = still ? 0.8 : 0.3 + 0.6 * Math.max(0, Math.sin(t / 900 + Math.sin(t / 2300))) ** 3;
     const secretAmp = still ? 0 : (Math.sin(t / 3100) > 0.985 ? 0.85 : 0);
     const d = row.data;
@@ -438,6 +457,7 @@ footer p{margin:0}
       v += 0.75 * gauss(f - HOME_F, 0.06);
       v += lostAmp * gauss(f - (target + drift), 0.09);
       v += secretAmp * gauss(f - SECRET_F, 0.05);
+      if (ex) v += ex[x] * (0.75 + Math.random() * 0.35);
       const [r, g, b] = heat(v);
       d[x*4] = r; d[x*4+1] = g; d[x*4+2] = b; d[x*4+3] = 255;
     }
@@ -445,7 +465,14 @@ footer p{margin:0}
   }
   function drawFall(t){
     fx.drawImage(fall, 0, 0, FW, FH - 1, 0, 1, FW, FH - 1);
-    fx.putImageData(fallRow(t, false), 0, 0);
+    fx.putImageData(fallRow(t, false, textQ.shift()), 0, 0);
+  }
+  const shout = (s) => s.toUpperCase().slice(0, 26);
+  function spectrumFor(id){
+    textQ.length = 0;
+    if (id === "lost") { writeSpectrum(shout(programme === "untitled" ? "NOTHING AIRED" : programme), target, 1); writeSpectrum("HOME IS 4.04", target, 0.9); }
+    else if (id === "home") writeSpectrum("HOME", HOME_F + 1.2, 1);
+    else if (id === "secret") { writeSpectrum("17:17", SECRET_F, 1); writeSpectrum("HELLO, CURIOUS ONE", SECRET_F, 0.9); }
   }
   for (let y = 0; y < FH; y++) fx.putImageData(fallRow(y * 40, reduce.matches), 0, y);
 
@@ -531,10 +558,19 @@ footer p{margin:0}
   const cv = $("static"), cx = cv.getContext("2d"), img = cx.createImageData(cv.width, cv.height);
   function noise(){ const d = img.data; for (let i = 0; i < d.length; i += 4) { const v = Math.random() * 255 | 0; d[i] = v; d[i+1] = v * .9 | 0; d[i+2] = v * .88 | 0; d[i+3] = 255; } cx.putImageData(img, 0, 0); }
   noise();
-  let last = 0;
+  let last = 0, lastWrite = -6000;
+  const baseTitle = document.title;
+  document.addEventListener("visibilitychange", () => {
+    document.title = document.hidden ? (lockedId ? "📻 …the operator is still talking" : "📻 …still static. come back.") : baseTitle;
+  });
   function loop(now){
     if (!reduce.matches && !document.hidden) {
       drift = Math.sin(now / 5200) * 0.04;
+      // keep writing while locked; while searching, a faint "404" ghosts in where the station is
+      if (!textQ.length && now - lastWrite > (lockedId ? 9000 : 11000)) {
+        lastWrite = now;
+        if (lockedId) spectrumFor(lockedId); else writeSpectrum("404", target + drift, 0.42);
+      }
       if (now - last > 60) { last = now; noise(); drawFall(now); if (!lockedId || lockedId === "lost") render(); drawScope(); }
     }
     requestAnimationFrame(loop);
