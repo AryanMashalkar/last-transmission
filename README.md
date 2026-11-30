@@ -1,5 +1,7 @@
 # RX-404 · Dead Frequencies
 
+[![containment-test](https://github.com/AryanMashalkar/last-transmission/actions/workflows/test.yml/badge.svg)](https://github.com/AryanMashalkar/last-transmission/actions/workflows/test.yml)
+
 **haX.baby 404 Hackathon — Transmission #002 · World: File 04-A, Haunted / "The Last Transmission"**
 
 - Live site: https://aryanmashalkar.github.io/last-transmission/
@@ -37,7 +39,7 @@ Things to find:
 
 ## Accessibility & performance
 
-- One self-contained `404.html` (about 25 KB) with inline CSS and JS. There are no external requests, no web fonts, no frameworks and no build step.
+- One self-contained `404.html` (about 36 KB) with inline CSS and JS. There are no external requests, no web fonts, no frameworks and no build step.
 - Tuning uses a native `<input type="range">` with `aria-valuetext` (frequency and signal %). Arrow keys tune finely, and Shift + arrow keys tune coarsely. Mouse users can also drag or scroll on the scale.
 - **Scan for the last broadcast** tunes for you, for anyone who doesn't want to work the dial.
 - While the transcript is garbled it is hidden from screen readers and a plain summary is read instead. It is revealed and announced through a live region once locked.
@@ -67,6 +69,21 @@ curl -I http://localhost:4040/deep/missing/route   # 404
 
 `serve.mjs` is a tiny static server that mimics GitHub Pages: it serves files with 200, serves `index.html` for directories and sends `404.html` with status 404 for everything else.
 
+## Tests
+
+`test.mjs` is a zero-dependency containment test that checks a site the way the judges will. It runs 29 checks:
+
+- Five invented URLs return **404** and render the receiver with a plain Home link. They are shallow, nested and non-ASCII (Devanagari), plus one with random suffixes so caching can't fake a pass.
+- `/`, `/log/`, `/about/`, `style.css`, `favicon.svg` and `sw.js` return **200**.
+- The 404 page loads **no external resources** (no trackers or CDNs), is under 60 KB, never injects the URL as HTML, starts with sound off, respects reduced motion, and has a `lang` attribute, a skip link, a labelled native slider and an ARIA live region.
+
+```bash
+node test.mjs                          # against the live site
+node serve.mjs & node test.mjs http://localhost:4040   # against a local build
+```
+
+GitHub Actions runs it against a local build on every push (badge at the top).
+
 ## Files
 
 | File | What it is |
@@ -76,6 +93,8 @@ curl -I http://localhost:4040/deep/missing/route   # 404
 | `style.css`, `favicon.svg` | Shared assets for real pages |
 | `sw.js` | Offline fallback service worker |
 | `serve.mjs` | Local GitHub-Pages-like server for testing |
+| `test.mjs` | Containment test: status codes, assets, safety and accessibility basics |
+| `.github/workflows/test.yml` | CI: runs the test on every push |
 
 ## Credits
 

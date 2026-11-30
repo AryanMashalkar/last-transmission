@@ -1,0 +1,16 @@
+name: containment-test
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Start GitHub-Pages-like local server
+        run: node serve.mjs 4040 &
+      - name: Wait for server
+        run: for i in $(seq 1 20); do curl -s -o /dev/null http://localhost:4040/ && break; sleep 0.5; done
+      - name: Run containment test against local build
+        run: node test.mjs http://localhost:4040
