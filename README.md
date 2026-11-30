@@ -6,6 +6,7 @@
 
 - Live site: https://aryanmashalkar.github.io/last-transmission/
 - Broken URL to test: https://aryanmashalkar.github.io/last-transmission/this-does-not-exist
+- Demo video (about 60 s): https://aryanmashalkar.github.io/last-transmission/media/demo.webm
 - Nested broken URL: https://aryanmashalkar.github.io/last-transmission/deep/missing/route
 
 ## The idea
