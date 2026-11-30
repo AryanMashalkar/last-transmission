@@ -12,6 +12,13 @@ Every missing address on this site is a radio station that went silent.
 
 When you land on one, you get a **shortwave receiver** instead of a dead end. The broken path is hashed into its own frequency between 3 and 30 MHz. That frequency is where the tuning scale is *worn smooth*, as if many lost visitors had turned the dial to the same spot before you. Tune toward it and the static thins **character by character** until the final broadcast locks into place. The broadcast is built from the words in the URL you mistyped, so every wrong address is a different station with a different callsign, operator and last line.
 
+The receiver has:
+
+- **A live waterfall spectrogram** (3–30 MHz), the scrolling display real radio operators use. The dead station shows up as a ghostly trace that flickers in and out. The home carrier is a steady line, long-dead neighbours leave faint smudges, and one unlisted channel surfaces only once in a while. Click a trace to tune to it.
+- **A phosphor oscilloscope.** Its trace goes from noise to a clean sine wave as you lock on.
+- **A rotary knob** you can twist, plus a slider, arrow keys, scroll wheel and a Scan button.
+- **The operator's voice.** With sound on, the recovered broadcast is read aloud by a slowed, low-pitched synthetic voice (Web Speech API).
+
 Things to find:
 
 - **Your own dead station.** Its frequency and broadcast are generated from your URL.
