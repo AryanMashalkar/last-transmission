@@ -56,6 +56,14 @@ h1 em{font-style:italic;color:var(--bone-dim)}
 .btn:hover{border-color:var(--bone)}
 .guess{font:14px/1.5 var(--mono);color:var(--bone-dim);margin:0 0 24px;max-width:42ch}
 .guess a{color:var(--phos)}
+.search{margin:0 0 18px;max-width:420px}
+.search label{display:block;font:11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--bone-dim);margin:0 0 8px}
+.search div{display:flex;gap:8px}
+.search input{flex:1;min-width:0;min-height:44px;padding:10px 12px;border-radius:3px;border:1px solid var(--line);background:#0d0608;color:var(--bone);font:15px var(--mono)}
+.search ul{list-style:none;margin:8px 0 0;padding:0;font:14px/1.6 var(--mono)}
+.search ul a{color:var(--phos)}
+.report{font:13px var(--mono);margin:0 0 22px}
+.report a{color:var(--bone-dim)}
 .memo{font:italic 15px/1.5 var(--serif);color:var(--bone-dim);border-left:2px solid var(--ink);padding:2px 0 2px 14px;margin:0;max-width:40ch}
 
 /* ---------- receiver cabinet ---------- */
@@ -153,6 +161,12 @@ footer p{margin:0}
       <button class="btn" id="back" type="button" hidden>Go back one page</button>
     </nav>
     <p class="guess" id="guess" hidden></p>
+    <form class="search" id="search" role="search" action="#">
+      <label for="q">Search the station</label>
+      <div><input id="q" type="search" autocomplete="off" placeholder="e.g. archive, about"><button class="btn" type="submit">Search</button></div>
+      <ul id="results" aria-live="polite"></ul>
+    </form>
+    <p class="report"><a id="report" href="#" target="_blank" rel="noopener">Report this dead link to the station →</a></p>
     <p class="memo" id="memo">Its last broadcast is still out there, broken into three fragments, and the station keeps slipping along the dial. Chase its trace on the waterfall to recover it — or just take the home frequency above.</p>
   </section>
 
@@ -198,6 +212,7 @@ footer p{margin:0}
       <div class="found" id="found" hidden>
         <h3>The operator left the light on.</h3>
         <p class="score" id="score"></p>
+        <p><button class="btn" id="share" type="button">Copy my result</button></p>
         <ul id="routes"></ul>
       </div>
     </div>
@@ -285,6 +300,23 @@ footer p{margin:0}
     const a = document.createElement("a"); a.href = BASE + guess.path; a.textContent = guess.name + " → /" + guess.path;
     g.append(a, ". Was that where you meant to go?");
   }
+
+  // ---------- search the station (works without the game) ----------
+  $("search").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const q = $("q").value.trim().toLowerCase(), ul = $("results");
+    const hits = q ? ROUTES.filter(r => r.name.toLowerCase().includes(q) || r.words.some(w => w.includes(q) || lev(q, w) <= 2)) : [];
+    ul.replaceChildren(...(hits.length ? hits : ROUTES).map((r, i) => {
+      const li = document.createElement("li"), a = document.createElement("a");
+      a.href = BASE + r.path; a.textContent = r.name + " → /" + r.path; li.append(a);
+      if (!hits.length && i === 0) li.prepend("Nothing on that frequency. Every channel still on air: ");
+      return li;
+    }));
+  });
+  // ---------- tell the owner: a prefilled issue, so dead links get fixed ----------
+  $("report").href = "https://github.com/AryanMashalkar/last-transmission/issues/new?title=" +
+    encodeURIComponent("Dead link: " + path) + "&body=" +
+    encodeURIComponent(`Missing page: ${path}\nCame from: ${document.referrer ? new URL(document.referrer).origin : "(direct)"}\n\nReported from the RX-404 receiver.`);
 
   // ---------- the three stations on this dial ----------
   const callsign = pick(["WNTF","KXLR","VOIDLINE","ECHO-4","R404","NIGHTSIDE"]);
@@ -566,6 +598,11 @@ footer p{margin:0}
     speechSynthesis.speak(u);
   }
   const hush = () => { if ("speechSynthesis" in window) speechSynthesis.cancel(); };
+
+  $("share").addEventListener("click", async (e) => {
+    const txt = `📻 I chased ${callsign} across the dial and recovered its final broadcast. ${$("score").textContent} ${location.href}`;
+    try { await navigator.clipboard.writeText(txt); e.currentTarget.textContent = "Copied ✓"; } catch { e.currentTarget.textContent = "Copy failed — select the text above"; }
+  });
 
   // ---------- controls ----------
   tuner.addEventListener("input", () => { startClock(); cancelScan(); render(); });
