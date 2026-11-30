@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>404 · This station went silent — RX-404</title>
+<meta name="description" content="Nothing is broadcasting at this address. Tune the receiver to recover the final broadcast, or return to the home frequency.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#12090c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2312090c'/%3E%3Cpath d='M5 22h22' stroke='%23f1e6d6' stroke-width='2'/%3E%3Cpath d='M19 8v18' stroke='%23ff5c61' stroke-width='2.5'/%3E%3C/svg%3E">
+<style>
+:root{
+  --cab:#12090c; --cab-2:#1c1013; --cab-3:#28181c;
+  --bone:#f1e6d6; --bone-dim:#bfb1a1; --ink:#ff5c61; --phos:#9dff7a;
+  --line:rgba(241,230,214,.16);
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --mono:ui-monospace,"Cascadia Mono","SF Mono",Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+html{background:var(--cab);color:var(--bone);-webkit-text-size-adjust:100%}
+body{margin:0;font:16px/1.55 var(--serif);min-height:100vh;
+  background:
+    radial-gradient(1200px 600px at 70% -10%, rgba(255,92,97,.07), transparent 60%),
+    radial-gradient(900px 500px at 0% 110%, rgba(157,255,122,.04), transparent 60%),
+    var(--cab)}
+a{color:var(--bone)}
+:focus-visible{outline:2px solid var(--phos);outline-offset:3px;border-radius:2px}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.skip{position:absolute;left:8px;top:-60px;background:var(--bone);color:var(--cab);padding:8px 12px;font:600 14px var(--mono);z-index:10}
+.skip:focus{top:8px}
+
+.strip{display:flex;justify-content:space-between;align-items:center;gap:12px;
+  padding:12px clamp(16px,4vw,48px);border-bottom:1px solid var(--line);
+  font:12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--bone-dim)}
+.strip b{color:var(--ink);font-weight:600}
+.rec{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ink);margin-right:8px;vertical-align:1px}
+.toggle{font:12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--bone);
+  background:transparent;border:1px solid var(--line);padding:9px 12px;border-radius:3px;cursor:pointer;min-height:36px}
+.toggle[aria-pressed="true"]{border-color:var(--phos);color:var(--phos)}
+
+main{max-width:1180px;margin:0 auto;padding:clamp(20px,4vw,56px) clamp(16px,4vw,48px) 32px;
+  display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,64px);align-items:start}
+@media (max-width:880px){main{grid-template-columns:1fr}}
+
+.eyebrow{font:600 12px/1.2 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--ink);margin:0 0 14px}
+h1{font-weight:400;font-size:clamp(40px,6.4vw,76px);line-height:.98;letter-spacing:-.02em;margin:0 0 20px}
+h1 em{font-style:italic;color:var(--bone-dim)}
+.lede{font-size:clamp(17px,1.6vw,19px);max-width:34ch;margin:0 0 26px;color:var(--bone)}
+.lede code{font:15px var(--mono);color:var(--phos);background:rgba(157,255,122,.07);padding:2px 6px;border-radius:3px;word-break:break-all}
+.escape{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 22px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:11px 16px;border-radius:3px;
+  font:600 14px/1.2 var(--mono);letter-spacing:.02em;text-decoration:none;cursor:pointer;
+  border:1px solid var(--line);background:transparent;color:var(--bone)}
+.btn.primary{background:var(--bone);color:var(--cab);border-color:var(--bone)}
+.btn.primary:hover{background:#fff}
+.btn:hover{border-color:var(--bone)}
+.guess{font:14px/1.5 var(--mono);color:var(--bone-dim);margin:0 0 24px;max-width:42ch}
+.guess a{color:var(--phos)}
+.memo{font:italic 15px/1.5 var(--serif);color:var(--bone-dim);border-left:2px solid var(--ink);padding:2px 0 2px 14px;margin:0;max-width:40ch}
+
+/* ---------- receiver cabinet ---------- */
+.rx{background:linear-gradient(180deg,var(--cab-2),var(--cab));border:1px solid var(--line);border-radius:10px;
+  padding:clamp(16px,2.4vw,28px);box-shadow:0 30px 80px -40px #000, inset 0 1px 0 rgba(241,230,214,.06)}
+.readout{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.label{font:11px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--bone-dim);margin:0 0 8px}
+.freq{font:500 clamp(40px,7vw,68px)/1 var(--mono);color:var(--phos);letter-spacing:-.03em;
+  text-shadow:0 0 18px rgba(157,255,122,.35);font-variant-numeric:tabular-nums}
+.freq small{font-size:.3em;letter-spacing:.1em;margin-left:8px;color:var(--bone-dim);text-shadow:none}
+.meter{display:flex;gap:4px;align-items:flex-end;height:36px}
+.meter i{width:7px;background:rgba(241,230,214,.12);border-radius:1px}
+.meter i.on{background:var(--phos);box-shadow:0 0 8px rgba(157,255,122,.5)}
+.meter i.on.hot{background:var(--ink);box-shadow:0 0 8px rgba(255,92,97,.5)}
+.status{font:13px/1.4 var(--mono);color:var(--bone);margin:10px 0 0;min-height:1.4em}
+
+.dial{position:relative;margin:6px 0 10px}
+.scale{position:relative;height:86px;border-radius:6px;overflow:hidden;
+  background:linear-gradient(180deg,#201316,#170c0f);border:1px solid var(--line)}
+.wear{position:absolute;top:0;bottom:0;width:120px;transform:translateX(-50%);
+  background:radial-gradient(closest-side,rgba(241,230,214,.13),transparent);pointer-events:none}
+.tick{position:absolute;bottom:0;width:1px;background:var(--bone);transform:translateX(-50%)}
+.tick.maj{height:30px}.tick.min{height:14px}
+.tlabel{position:absolute;top:12px;transform:translateX(-50%);font:11px/1 var(--mono);color:var(--bone-dim)}
+.tlabel.home{color:var(--phos);top:auto;bottom:36px}
+.needle{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);transform:translateX(-50%);
+  box-shadow:0 0 12px rgba(255,92,97,.7);pointer-events:none}
+.needle::before{content:"";position:absolute;top:-1px;left:-5px;border:6px solid transparent;border-top-color:var(--ink)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:8px 0 0;background:transparent;cursor:grab}
+input[type=range]:active{cursor:grabbing}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--line);border-radius:2px}
+input[type=range]::-moz-range-track{height:4px;background:var(--line);border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;margin-top:-15px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#3a2a2d,#140a0c 70%);border:2px solid var(--bone);
+  box-shadow:0 4px 10px #000, inset 0 0 0 5px #1d1114}
+input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#3a2a2d,#140a0c 70%);border:2px solid var(--bone)}
+input[type=range]:focus-visible{outline:none}
+input[type=range]:focus-visible::-webkit-slider-thumb{border-color:var(--phos);box-shadow:0 0 0 4px rgba(157,255,122,.35)}
+input[type=range]:focus-visible::-moz-range-thumb{border-color:var(--phos)}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:4px 0 18px}
+.hint{font:12px/1.4 var(--mono);color:var(--bone-dim)}
+kbd{font:12px var(--mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:3px;padding:1px 5px;color:var(--bone)}
+
+.tape{position:relative;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#0d0608;min-height:250px}
+#static{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;opacity:.5;pointer-events:none}
+.tape-head{position:relative;display:flex;justify-content:space-between;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);
+  font:11px/1.2 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--bone-dim);background:rgba(13,6,8,.75)}
+.tape-head .ink{color:var(--ink)}
+#transcript{position:relative;padding:16px 16px 18px;font:15px/1.65 var(--mono);color:var(--bone);margin:0;white-space:pre-wrap;word-break:break-word}
+#transcript .ts{color:var(--ink)}
+#transcript p{margin:0 0 6px}
+.found{position:relative;margin:0 14px 16px;padding:14px 16px;border:1px solid var(--phos);border-radius:4px;background:rgba(13,6,8,.85)}
+.found h3{font:400 22px/1.2 var(--serif);margin:0 0 8px}
+.found ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.found a{font:600 14px/1 var(--mono);color:var(--phos);display:inline-block;padding:10px 12px;border:1px solid rgba(157,255,122,.4);border-radius:3px;text-decoration:none}
+.found a:hover{background:rgba(157,255,122,.08)}
+
+.langs{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 28px;border-top:1px solid var(--line);padding-top:18px;font:14px/1.5 var(--serif);color:var(--bone-dim)}
+.langs a{color:var(--bone)}
+footer{max-width:1180px;margin:0 auto;padding:0 clamp(16px,4vw,48px) 36px;font:12px/1.6 var(--mono);color:var(--bone-dim)}
+footer p{margin:0}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#escape">Skip to the way home</a>
+
+<header class="strip">
+  <span><span class="rec" aria-hidden="true"></span><b>RX-404</b> · shortwave receiver · <span id="clock">--:--</span></span>
+  <button class="toggle" id="sound" type="button" aria-pressed="false">Sound: off</button>
+</header>
+
+<main id="main">
+  <section aria-labelledby="h1">
+    <p class="eyebrow">Error 404 · Carrier lost</p>
+    <h1 id="h1">This station <em>went silent.</em></h1>
+    <p class="lede">Nothing is broadcasting at <code id="path">this address</code>. The page may have moved, been renamed, or never aired at all.</p>
+    <nav class="escape" id="escape" aria-label="Ways out of this page">
+      <a class="btn primary" id="home" href="/">← Return to the home frequency</a>
+      <button class="btn" id="back" type="button" hidden>Go back one page</button>
+    </nav>
+    <p class="guess" id="guess" hidden></p>
+    <p class="memo" id="memo">Its last broadcast is still out there, somewhere on the dial. Tune the receiver to recover it — or just take the home frequency above.</p>
+  </section>
+
+  <section class="rx" aria-labelledby="rx-h">
+    <h2 id="rx-h" class="sr-only">Receiver: recover the final broadcast</h2>
+    <div class="readout">
+      <div>
+        <p class="label">Tuned to</p>
+        <div class="freq"><span id="freq">--.--</span><small>MHz</small></div>
+      </div>
+      <div>
+        <p class="label">Signal</p>
+        <div class="meter" id="meter" aria-hidden="true"></div>
+      </div>
+    </div>
+    <p class="status" id="status" role="status">Static. Keep tuning.</p>
+
+    <div class="dial">
+      <div class="scale" id="scale" aria-hidden="true">
+        <div class="wear" id="wear"></div>
+        <div class="needle" id="needle"></div>
+      </div>
+      <label for="tuner" class="sr-only">Tuning dial, 3 to 30 megahertz</label>
+      <input type="range" id="tuner" min="3" max="30" step="0.01" value="10">
+    </div>
+    <div class="controls">
+      <button class="btn" id="scan" type="button">Scan for the last broadcast</button>
+      <span class="hint">Drag the dial · <kbd>←</kbd><kbd>→</kbd> fine · <kbd>Shift</kbd> coarse</span>
+    </div>
+
+    <div class="tape">
+      <canvas id="static" width="96" height="60" aria-hidden="true"></canvas>
+      <div class="tape-head"><span>Final broadcast · <span class="ink" id="tapeName">unknown station</span></span><span id="tapeState">no carrier</span></div>
+      <div id="transcript" aria-hidden="true"></div>
+      <p id="transcriptSr" class="sr-only">The transcript is unreadable through the static. Use the Scan button or the tuning dial to lock onto the signal.</p>
+      <div class="found" id="found" hidden>
+        <h3>The operator left the light on.</h3>
+        <ul id="routes"></ul>
+      </div>
+    </div>
+  </section>
+
+  <aside class="langs" aria-label="This message in other languages">
+    <p lang="hi">यह पेज मौजूद नहीं है। <a class="home-link" href="/">होम पेज पर लौटें</a></p>
+    <p lang="es">Esta página no existe. <a class="home-link" href="/">Volver al inicio</a></p>
+    <p lang="mr">हे पान सापडले नाही. <a class="home-link" href="/">मुख्य पानावर जा</a></p>
+  </aside>
+</main>
+<footer><p>Every missing address on this site has its own frequency. Some channels on this dial were never ours.</p></footer>
+<div id="live" class="sr-only" aria-live="polite"></div>
+
+<script>
+(() => {
+  "use strict";
+  // ---------- where are we ----------
+  const PROJECT = "/last-transmission/";
+  const BASE = location.pathname.startsWith(PROJECT) ? PROJECT : "/";
+  let raw = location.pathname.slice(BASE.length - 1) || "/";
+  let path;
+  try { path = decodeURIComponent(raw); } catch { path = raw; }
+  if (path.length > 80) path = path.slice(0, 77) + "…";
+  const $ = (id) => document.getElementById(id);
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+
+  $("path").textContent = path;            // textContent only: the URL is never parsed as HTML
+  $("home").href = BASE;
+  document.querySelectorAll(".home-link").forEach(a => a.href = BASE);
+  if (history.length > 1) { const b = $("back"); b.hidden = false; b.onclick = () => history.back(); }
+
+  // ---------- seeded randomness: same address, same station ----------
+  function fnv(s){ let h = 0x811c9dc5; for (let i=0;i<s.length;i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); } return h >>> 0; }
+  function rng(seed){ let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  const norm = path.toLowerCase().replace(/\/+$/,"") || "/";
+  const seed = fnv(norm);
+  const R = rng(seed);
+  const pick = (arr) => arr[Math.floor(R() * arr.length)];
+
+  const HOME_F = 4.04, SECRET_F = 17.17;
+  let target = 5 + (seed % 2300) / 100;
+  if (Math.abs(target - SECRET_F) < 0.8) target += 1.6;
+  target = Math.round(target * 100) / 100;
+
+  // ---------- memory (local only, never sent anywhere) ----------
+  let visits = 1, seenHere = false;
+  try {
+    visits = (+localStorage.getItem("rx404.visits") || 0) + 1;
+    localStorage.setItem("rx404.visits", visits);
+    const seen = JSON.parse(localStorage.getItem("rx404.seen") || "[]");
+    seenHere = seen.includes(norm);
+    if (!seenHere) { seen.push(norm); localStorage.setItem("rx404.seen", JSON.stringify(seen.slice(-50))); }
+  } catch {}
+
+  // ---------- it knows the way back ----------
+  const ROUTES = [
+    { path: "",       name: "Home frequency",     words: ["home","index","main","start","radio","station"] },
+    { path: "log/",   name: "The broadcast log",  words: ["log","logs","archive","archives","blog","posts","history","broadcasts","episodes","shows"] },
+    { path: "about/", name: "About the station",  words: ["about","info","contact","team","who","credits","faq","operator"] },
+  ];
+  function lev(a,b){ const m=a.length,n=b.length; if(!m) return n; if(!n) return m; let p=[...Array(n+1).keys()];
+    for(let i=1;i<=m;i++){ const c=[i]; for(let j=1;j<=n;j++) c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1)); p=c; } return p[n]; }
+  function guessRoute(){
+    const segs = norm.split(/[\/\-_.]+/).filter(Boolean);
+    let best = null, bestScore = 99;
+    for (const r of ROUTES.slice(1)) for (const w of r.words) for (const s of segs) {
+      const d = lev(s, w), score = d / Math.max(w.length, 3);
+      if (d <= 2 && score < bestScore) { best = r; bestScore = score; }
+    }
+    return best;
+  }
+  const guess = guessRoute();
+  if (guess) {
+    const g = $("guess");
+    g.hidden = false;
+    g.append("The dial picked up a nearby station: ");
+    const a = document.createElement("a"); a.href = BASE + guess.path; a.textContent = guess.name + " → /" + guess.path;
+    g.append(a, ". Was that where you meant to go?");
+  }
+
+  // ---------- the three stations on this dial ----------
+  const callsign = pick(["WNTF","KXLR","VOIDLINE","ECHO-4","R404","NIGHTSIDE"]);
+  const operator = pick(["Ilse, the night operator","M. Okafor, relief operator","Teodor at the desk","the last operator on shift","June, who stayed late"]);
+  const hh = String(Math.floor(R()*4)+0).padStart(2,"0"), mm = String(Math.floor(R()*60)).padStart(2,"0");
+  const programme = norm === "/" ? "untitled" : norm.split("/").filter(Boolean).join(" / ");
+  const middle = pick([
+    "The tape ran out on its own. Nobody came to change it.",
+    "The listeners stopped writing in. We kept the lamp on anyway.",
+    "Whoever had this page last took it with them when they left.",
+    "The mast is still standing. The words just stopped arriving.",
+    "We checked every shelf in the archive room. The reel isn't there.",
+  ]);
+  const ord = (n) => n + (["th","st","nd","rd"][(n%100-20)%10] || ["th","st","nd","rd"][n%100] || "th");
+  const memoLine = seenHere
+    ? "You tuned here before. It is still silent. We're sorry."
+    : visits >= 3 ? `Operator's note: this is your ${ord(visits)} dead frequency. The dial is starting to remember your hand.`
+    : visits === 2 ? "Operator's note: you again. Second wrong turn tonight. That's all right." : null;
+
+  const STATIONS = [
+    { id:"lost", f: target, name: `${callsign} · ${target.toFixed(2)} MHz`, lines: [
+      [`[${hh}:${mm}]`, ` This is ${callsign}, broadcasting on ${target.toFixed(2)} megahertz.`],
+      [`[${hh}:${mm}]`, ` We were halfway through the programme called “${programme}” when the transmitter went dark.`],
+      ["", middle],
+      memoLine ? ["", memoLine] : null,
+      ["", "If you are receiving this, you are not stranded. The home carrier on 4.04 is still steady."],
+      ["", `— ${operator}, signing off.`],
+    ].filter(Boolean) },
+    { id:"home", f: HOME_F, name: "Home carrier · 4.04 MHz", lines: [
+      ["[ALWAYS]", " Steady tone. This channel never went off air."],
+      ["", "It leads back to the front page of the station. Press Enter on the dial to follow it home."],
+    ] },
+    { id:"secret", f: SECRET_F, name: "Unlisted · 17.17 MHz", lines: [
+      ["[17:17]", " ONE SEVEN · ONE SEVEN · FOUR ZERO FOUR · FOUR ZERO FOUR"],
+      ["", "You found the operator's own channel. Nobody was supposed to hear this one."],
+      ["", "A note for the curious: every wrong address on this site tunes to a different frequency, with a different last broadcast. Try another. The dial will move."],
+      ["", "And whoever chose 17:17 — we never found out either."],
+    ] },
+  ];
+  // per-character noise thresholds, stable per station
+  for (const st of STATIONS) {
+    const r = rng(fnv(st.id + norm));
+    st.text = st.lines.map(([ts, body]) => ({ ts, body, th: Array.from(ts + body, () => r()) }));
+  }
+
+  // ---------- build the scale ----------
+  const MIN = 3, MAX = 30, pct = (f) => ((f - MIN) / (MAX - MIN)) * 100;
+  const scale = $("scale"), frag = document.createDocumentFragment();
+  for (let f = MIN; f <= MAX + 1e-9; f += 0.5) {
+    const t = document.createElement("i");
+    const maj = Math.abs(f % 3) < 1e-6;
+    t.className = "tick " + (maj ? "maj" : "min");
+    t.style.left = pct(f) + "%";
+    // the scale is worn smooth where people keep tuning: near this page's frequency
+    const worn = Math.max(0, 1 - Math.abs(f - target) / 2.2);
+    t.style.opacity = (maj ? 0.75 : 0.4) * (1 - worn * 0.85);
+    frag.append(t);
+    if (maj) { const l = document.createElement("span"); l.className = "tlabel"; l.textContent = f.toFixed(0); l.style.left = pct(f) + "%"; frag.append(l); }
+  }
+  const hl = document.createElement("span"); hl.className = "tlabel home"; hl.textContent = "⌂ 4.04"; hl.style.left = pct(HOME_F) + "%"; frag.append(hl);
+  scale.prepend(frag);
+  $("wear").style.left = pct(target) + "%";
+  const meter = $("meter");
+  for (let i = 0; i < 12; i++) { const b = document.createElement("i"); b.style.height = (8 + i * 2.4) + "px"; meter.append(b); }
+  const bars = [...meter.children];
+
+  // ---------- tuning state ----------
+  const tuner = $("tuner");
+  let start = target > 16 ? target - 7 - R() * 3 : target + 7 + R() * 3;
+  tuner.value = Math.min(MAX, Math.max(MIN, start)).toFixed(2);
+  let drift = 0, lockedId = null, everLocked = false;
+
+  function signalFor(st, f){ const d = Math.abs(f - (st.f + (st.id === "lost" ? drift : 0))); return Math.max(0, 1 - d / 2.6) ** 2.2; }
+  function strongest(f){ let best = STATIONS[0], s = -1; for (const st of STATIONS){ const v = signalFor(st, f); if (v > s){ s = v; best = st; } } return [best, s]; }
+
+  const GLYPHS = "░▒▓·:/\\#%¦";
+  const transcript = $("transcript");
+  function render(){
+    const f = +tuner.value;
+    const [st, s] = strongest(f);
+    const locked = Math.abs(f - (st.f + (st.id === "lost" ? drift : 0))) < 0.1;
+    $("freq").textContent = f.toFixed(2);
+    $("needle").style.left = pct(f) + "%";
+    const lit = locked ? 12 : Math.round(s * 11);
+    bars.forEach((b, i) => { b.classList.toggle("on", i < lit); b.classList.toggle("hot", locked && i >= 9); });
+    tuner.setAttribute("aria-valuetext", `${f.toFixed(2)} megahertz, signal ${Math.round((locked ? 1 : s) * 100)} percent`);
+    $("static").style.opacity = locked ? 0.06 : (0.55 - s * 0.4).toFixed(2);
+
+    const clarity = locked ? 1.01 : s * 0.92;
+    $("tapeName").textContent = s > 0.08 ? st.name : "unknown station";
+    $("tapeState").textContent = locked ? "● locked" : s > 0.08 ? "fading in" : "no carrier";
+    transcript.replaceChildren(...st.text.map(({ ts, body, th }) => {
+      const p = document.createElement("p"), full = ts + body;
+      let out = "";
+      for (let i = 0; i < full.length; i++) {
+        const c = full[i];
+        out += (c === " " || th[i] < clarity) ? c : GLYPHS[(Math.random() * GLYPHS.length) | 0];
+      }
+      if (ts) { const t = document.createElement("span"); t.className = "ts"; t.textContent = out.slice(0, ts.length); p.append(t, out.slice(ts.length)); }
+      else p.textContent = out;
+      return p;
+    }));
+
+    const status = $("status");
+    if (locked) status.textContent = st.id === "home" ? "Home carrier locked. Press Enter to follow it." : st.id === "secret" ? "…that isn't a station we know." : "Signal locked · final broadcast recovered.";
+    else status.textContent = s > 0.6 ? "Voices under the static. Almost there." : s > 0.2 ? "Something faint. Keep tuning." : "Static. Keep tuning.";
+
+    if (locked && lockedId !== st.id) onLock(st);
+    if (!locked && lockedId) { lockedId = null; transcript.setAttribute("aria-hidden","true"); $("transcriptSr").hidden = false; }
+    audioUpdate(s, locked);
+  }
+
+  function onLock(st){
+    lockedId = st.id;
+    transcript.removeAttribute("aria-hidden");
+    $("transcriptSr").hidden = true;
+    $("live").textContent = st.id === "lost" ? "Signal locked. Final broadcast recovered." : `Locked onto ${st.name}.`;
+    if (st.id === "lost" && !everLocked) {
+      everLocked = true;
+      const ul = $("routes");
+      const list = [ROUTES[0], ...(guess ? [guess] : []), ...ROUTES.slice(1).filter(r => r !== guess)];
+      ul.replaceChildren(...list.map(r => { const li = document.createElement("li"), a = document.createElement("a"); a.href = BASE + r.path; a.textContent = r.name + " →"; li.append(a); return li; }));
+      $("found").hidden = false;
+      $("memo").textContent = "Recovered. Whatever was here is gone, but the routes below still lead somewhere real.";
+    }
+  }
+
+  // ---------- controls ----------
+  tuner.addEventListener("input", () => { cancelScan(); render(); });
+  tuner.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && lockedId === "home") { location.href = BASE; return; }
+    if (e.shiftKey && (e.key === "ArrowLeft" || e.key === "ArrowRight" || e.key === "ArrowUp" || e.key === "ArrowDown")) {
+      e.preventDefault(); cancelScan();
+      const dir = (e.key === "ArrowRight" || e.key === "ArrowUp") ? 1 : -1;
+      tuner.value = Math.min(MAX, Math.max(MIN, +tuner.value + dir * 0.5)).toFixed(2); render();
+    }
+  });
+  scale.addEventListener("wheel", (e) => { e.preventDefault(); cancelScan(); tuner.value = (+tuner.value + Math.sign(e.deltaY) * 0.05).toFixed(2); render(); }, { passive:false });
+  scale.addEventListener("pointerdown", (e) => {
+    cancelScan();
+    const r = scale.getBoundingClientRect();
+    const set = (x) => { tuner.value = (MIN + Math.min(1, Math.max(0, (x - r.left) / r.width)) * (MAX - MIN)).toFixed(2); render(); };
+    set(e.clientX); scale.setPointerCapture(e.pointerId);
+    const mv = (ev) => set(ev.clientX), up = () => { scale.removeEventListener("pointermove", mv); scale.removeEventListener("pointerup", up); };
+    scale.addEventListener("pointermove", mv); scale.addEventListener("pointerup", up);
+  });
+
+  let scanRaf = 0;
+  function cancelScan(){ if (scanRaf) { cancelAnimationFrame(scanRaf); scanRaf = 0; } }
+  $("scan").addEventListener("click", () => {
+    cancelScan();
+    const from = +tuner.value, to = target + drift;
+    if (reduce.matches) { tuner.value = to.toFixed(2); render(); tuner.focus(); return; }
+    const dur = 2600 + Math.abs(to - from) * 60, t0 = performance.now();
+    const step = (now) => {
+      const k = Math.min(1, (now - t0) / dur), e = k < .5 ? 4*k*k*k : 1 - (-2*k + 2) ** 3 / 2;
+      tuner.value = (from + (to - from) * e).toFixed(2); render();
+      if (k < 1) scanRaf = requestAnimationFrame(step); else { scanRaf = 0; tuner.focus(); }
+    };
+    scanRaf = requestAnimationFrame(step);
+  });
+
+  // ---------- static + slow carrier drift ----------
+  const cv = $("static"), cx = cv.getContext("2d"), img = cx.createImageData(cv.width, cv.height);
+  function noise(){ const d = img.data; for (let i = 0; i < d.length; i += 4) { const v = Math.random() * 255 | 0; d[i] = v; d[i+1] = v * .9 | 0; d[i+2] = v * .88 | 0; d[i+3] = 255; } cx.putImageData(img, 0, 0); }
+  noise();
+  let last = 0;
+  function loop(now){
+    if (!reduce.matches && !document.hidden) {
+      drift = Math.sin(now / 5200) * 0.04;
+      if (now - last > 70) { last = now; noise(); if (!lockedId || lockedId === "lost") render(); }
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+  reduce.addEventListener?.("change", () => { drift = 0; render(); });
+
+  const clock = () => { const d = new Date(); $("clock").textContent = d.toTimeString().slice(0,5) + " local"; };
+  clock(); setInterval(clock, 30000);
+
+  // ---------- sound: silent until asked, always with a visible switch ----------
+  let ac = null, nGain, tGain, osc, master;
+  function audioUpdate(s, locked){
+    if (!ac) return;
+    const t = ac.currentTime;
+    nGain.gain.setTargetAtTime(locked ? 0.02 : 0.5 * (1 - s) + 0.05, t, 0.08);
+    tGain.gain.setTargetAtTime(locked ? 0.16 : 0.12 * s, t, 0.08);
+    osc.frequency.setTargetAtTime(220 + (+tuner.value) * 9, t, 0.05);
+  }
+  $("sound").addEventListener("click", async (e) => {
+    const btn = e.currentTarget, on = btn.getAttribute("aria-pressed") !== "true";
+    btn.setAttribute("aria-pressed", on); btn.textContent = on ? "Sound: on" : "Sound: off";
+    if (on && !ac) {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      ac = new AC(); master = ac.createGain(); master.gain.value = 0.18; master.connect(ac.destination);
+      const buf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), ch = buf.getChannelData(0);
+      for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+      const src = ac.createBufferSource(); src.buffer = buf; src.loop = true;
+      const bp = ac.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 1800; bp.Q.value = 0.6;
+      nGain = ac.createGain(); src.connect(bp).connect(nGain).connect(master); src.start();
+      osc = ac.createOscillator(); osc.type = "sine"; tGain = ac.createGain(); tGain.gain.value = 0;
+      osc.connect(tGain).connect(master); osc.start();
+      render();
+    }
+    if (ac) on ? ac.resume() : ac.suspend();
+  });
+
+  render();
+  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register(BASE + "sw.js").catch(() => {});
+})();
+</script>
+</body>
+</html>

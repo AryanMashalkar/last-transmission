@@ -1,0 +1,79 @@
+# RX-404 · Dead Frequencies
+
+**haX.baby 404 Hackathon — Transmission #002 · World: File 04-A, Haunted / "The Last Transmission"**
+
+- Live site: https://aryanmashalkar.github.io/last-transmission/
+- Broken URL to test: https://aryanmashalkar.github.io/last-transmission/this-does-not-exist
+- Nested broken URL: https://aryanmashalkar.github.io/last-transmission/deep/missing/route
+
+## The idea
+
+Every missing address on this site is a radio station that went silent.
+
+When you land on one, you get a **shortwave receiver** instead of a dead end. The broken path is hashed into its own frequency between 3 and 30 MHz. That frequency is where the tuning scale is *worn smooth*, as if many lost visitors had turned the dial to the same spot before you. Tune toward it and the static thins **character by character** until the final broadcast locks into place. The broadcast is built from the words in the URL you mistyped, so every wrong address is a different station with a different callsign, operator and last line.
+
+Things to find:
+
+- **Your own dead station.** Its frequency and broadcast are generated from your URL.
+- **The home carrier at 4.04 MHz.** It is marked on the dial. Lock onto it and press Enter to go home.
+- **An unlisted channel.** Nobody wrote this one in the log. Try poking around the dial.
+- **The operator remembers you.** Come back a second or third time, or revisit the same dead URL, and the broadcast changes. This is stored only in your own browser's localStorage.
+
+## Helpfulness while lost
+
+- The headline, a plain-language explanation and **"Return to the home frequency"** are visible on first paint, before any interaction. Home is a plain `<a href>`, so it works in a fresh tab with no history.
+- A "Go back" button appears only when there is history to go back to.
+- **It knows the way back:** the URL segments are fuzzy-matched with Levenshtein distance against real routes and their aliases. For example, `/arhcive` and `/blogs` suggest the Broadcast log, and `/abuot` suggests About.
+- **Lost in three languages:** a way home in Hindi, Spanish and Marathi.
+- **Works offline:** a service worker caches the receiver and real pages. Online, it passes every response through untouched, so the 404 status is preserved.
+
+## Accessibility & performance
+
+- One self-contained `404.html` (about 25 KB) with inline CSS and JS. There are no external requests, no web fonts, no frameworks and no build step.
+- Tuning uses a native `<input type="range">` with `aria-valuetext` (frequency and signal %). Arrow keys tune finely, and Shift + arrow keys tune coarsely. Mouse users can also drag or scroll on the scale.
+- **Scan for the last broadcast** tunes for you, for anyone who doesn't want to work the dial.
+- While the transcript is garbled it is hidden from screen readers and a plain summary is read instead. It is revealed and announced through a live region once locked.
+- `prefers-reduced-motion`: no flickering static and no carrier drift, and Scan jumps straight to the station.
+- **Sound is off by default.** It is synthesised with Web Audio only after you press the visible "Sound: off/on" toggle: static that fades and a carrier tone that rises as you tune in.
+- Palette: bone `#f1e6d6`, recording ink `#ff5c61` and phosphor `#9dff7a` on blackout `#12090c`. All text clears WCAG AA contrast.
+- The broken URL is only ever written into the page with `textContent`, so there is no injection risk.
+
+## How the real HTTP 404 works
+
+The site is hosted on **GitHub Pages**. When any path does not match a file, Pages serves `404.html` at the repository root **with status 404**. This applies to single-segment and nested paths alike, with no redirect and no client-side faking. Real pages (`/`, `/log/`, `/about/`), `style.css`, `favicon.svg` and `sw.js` return 200. `404.html` uses no relative assets (its favicon is an inline data URI), so it renders correctly at any depth.
+
+```bash
+curl -I https://aryanmashalkar.github.io/last-transmission/this-does-not-exist   # HTTP/2 404
+curl -I https://aryanmashalkar.github.io/last-transmission/a/b/c                 # HTTP/2 404
+curl -I https://aryanmashalkar.github.io/last-transmission/                      # HTTP/2 200
+```
+
+## Run it locally
+
+Requires Node 18+. There are no dependencies.
+
+```bash
+node serve.mjs        # http://localhost:4040
+curl -I http://localhost:4040/deep/missing/route   # 404
+```
+
+`serve.mjs` is a tiny static server that mimics GitHub Pages: it serves files with 200, serves `index.html` for directories and sends `404.html` with status 404 for everything else.
+
+## Files
+
+| File | What it is |
+|---|---|
+| `404.html` | The receiver. Self-contained, with all of the experience inline |
+| `index.html`, `log/`, `about/` | Real pages of the station (200) |
+| `style.css`, `favicon.svg` | Shared assets for real pages |
+| `sw.js` | Offline fallback service worker |
+| `serve.mjs` | Local GitHub-Pages-like server for testing |
+
+## Credits
+
+No third-party code, libraries, fonts, images or audio. Fonts are system stacks, and sound is generated live with the Web Audio API.
+
+## AI disclosure
+
+- **Claude Code (Anthropic, Claude Opus model):** concept ideation, writing the HTML/CSS/JS, the local test server, the README, and running local and live HTTP status checks.
+- The author chose the world, directed the concept and reviewed and tested the result.
