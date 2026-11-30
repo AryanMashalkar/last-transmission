@@ -314,7 +314,7 @@ footer p{margin:0}
     const worn = Math.max(0, 1 - Math.abs(f - target) / 2.2);
     t.style.opacity = (maj ? 0.75 : 0.4) * (1 - worn * 0.85);
     frag.append(t);
-    if (maj) { const l = document.createElement("span"); l.className = "tlabel"; l.textContent = f.toFixed(0); l.style.left = pct(f) + "%"; frag.append(l); }
+    if (maj && f > MIN && f < MAX) { const l = document.createElement("span"); l.className = "tlabel"; l.textContent = f.toFixed(0); l.style.left = pct(f) + "%"; frag.append(l); }
   }
   const hl = document.createElement("span"); hl.className = "tlabel home"; hl.textContent = "⌂ 4.04"; hl.style.left = pct(HOME_F) + "%"; frag.append(hl);
   scale.prepend(frag);
@@ -325,8 +325,13 @@ footer p{margin:0}
 
   // ---------- tuning state ----------
   const tuner = $("tuner");
+  // start far from this page's station, and never on top of the hidden channels
   let start = target > 16 ? target - 7 - R() * 3 : target + 7 + R() * 3;
-  tuner.value = Math.min(MAX, Math.max(MIN, start)).toFixed(2);
+  start = Math.min(MAX - 0.5, Math.max(MIN + 2, start));
+  if (Math.abs(start - SECRET_F) < 3.2) start = start < SECRET_F ? SECRET_F - 3.2 : SECRET_F + 3.2;
+  if (Math.abs(start - HOME_F) < 3.2) start = HOME_F + 3.2;
+  if (Math.abs(start - target) < 4) start = target > 16 ? target - 4 : target + 4;
+  tuner.value = start.toFixed(2);
   let drift = 0, lockedId = null, everLocked = false;
 
   function signalFor(st, f){ const d = Math.abs(f - (st.f + (st.id === "lost" ? drift : 0))); return Math.max(0, 1 - d / 2.6) ** 2.2; }
