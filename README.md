@@ -14,6 +14,8 @@ Every missing address on this site is a radio station that went silent.
 
 When you land on one, you get a **shortwave receiver** instead of a dead end. The broken path is hashed into its own frequency between 3 and 30 MHz. That frequency is where the tuning scale is *worn smooth*, as if many lost visitors had turned the dial to the same spot before you. Tune toward it and the static thins **character by character** until the final broadcast locks into place. The broadcast is built from the words in the URL you mistyped, so every wrong address is a different station with a different callsign, operator and last line.
 
+**It's a chase.** The final broadcast is split into **three fragments**. Each time you lock on, you recover one fragment, and then the dying station **slips to a new frequency**: you can watch its trace slide across the waterfall and follow it. Recover all three and the station writes your broken URL into its own spectrum. Runs completed by hand are timed, and the best time is kept on your device. The Scan button finds each fragment for anyone who'd rather not chase.
+
 The receiver has:
 
 - **A live waterfall spectrogram** (3–30 MHz), the scrolling display real radio operators use. The dead station shows up as a ghostly trace that flickers in and out. The home carrier is a steady line, long-dead neighbours leave faint smudges, and one unlisted channel surfaces only once in a while. Click a trace to tune to it.

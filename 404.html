@@ -153,7 +153,7 @@ footer p{margin:0}
       <button class="btn" id="back" type="button" hidden>Go back one page</button>
     </nav>
     <p class="guess" id="guess" hidden></p>
-    <p class="memo" id="memo">Its last broadcast is still out there, somewhere on the dial. Tune the receiver to recover it — or just take the home frequency above.</p>
+    <p class="memo" id="memo">Its last broadcast is still out there, broken into three fragments, and the station keeps slipping along the dial. Chase its trace on the waterfall to recover it — or just take the home frequency above.</p>
   </section>
 
   <section class="rx" aria-labelledby="rx-h">
@@ -197,6 +197,7 @@ footer p{margin:0}
       <p id="transcriptSr" class="sr-only">The transcript is unreadable through the static. Use the Scan button or the tuning dial to lock onto the signal.</p>
       <div class="found" id="found" hidden>
         <h3>The operator left the light on.</h3>
+        <p class="score" id="score"></p>
         <ul id="routes"></ul>
       </div>
     </div>
@@ -241,6 +242,13 @@ footer p{margin:0}
   let target = 5 + (seed % 2300) / 100;
   if (Math.abs(target - SECRET_F) < 0.8) target += 1.6;
   target = Math.round(target * 100) / 100;
+  // where the station will slip to after fragments 1 and 2: far apart, clear of the hidden channels
+  const hops = [target];
+  for (let guard = 0; hops.length < 3 && guard < 500; guard++) {
+    const h = Math.round((5 + R() * 23) * 100) / 100;
+    if (hops.every(x => Math.abs(x - h) > 4) && Math.abs(h - SECRET_F) > 1.5 && Math.abs(h - HOME_F) > 2.5) hops.push(h);
+  }
+  while (hops.length < 3) hops.push(hops.length === 1 ? 24.5 : 11.3);
 
   // ---------- memory (local only, never sent anywhere) ----------
   let visits = 1, seenHere = false;
@@ -298,12 +306,12 @@ footer p{margin:0}
 
   const STATIONS = [
     { id:"lost", f: target, name: `${callsign} · ${target.toFixed(2)} MHz`, lines: [
-      [`[${hh}:${mm}]`, ` This is ${callsign}, broadcasting on ${target.toFixed(2)} megahertz.`],
-      [`[${hh}:${mm}]`, ` We were halfway through the programme called “${programme}” when the transmitter went dark.`],
-      ["", middle],
-      memoLine ? ["", memoLine] : null,
-      ["", "If you are receiving this, you are not stranded. The home carrier on 4.04 is still steady."],
-      ["", `— ${operator}, signing off.`],
+      [`[${hh}:${mm}]`, ` This is ${callsign}, broadcasting on ${target.toFixed(2)} megahertz.`, 0],
+      [`[${hh}:${mm}]`, ` We were halfway through the programme called “${programme}” when the transmitter went dark.`, 0],
+      ["", middle, 1],
+      memoLine ? ["", memoLine, 1] : ["", "We are losing the frequency. If you can still hear us, keep following.", 1],
+      ["", "If you are receiving this, you are not stranded. The home carrier on 4.04 is still steady.", 2],
+      ["", `— ${operator}, signing off.`, 2],
     ].filter(Boolean) },
     { id:"home", f: HOME_F, name: "Home carrier · 4.04 MHz", lines: [
       ["[ALWAYS]", " Steady tone. This channel never went off air."],
@@ -319,7 +327,7 @@ footer p{margin:0}
   // per-character noise thresholds, stable per station
   for (const st of STATIONS) {
     const r = rng(fnv(st.id + norm));
-    st.text = st.lines.map(([ts, body]) => ({ ts, body, th: Array.from(ts + body, () => r()) }));
+    st.text = st.lines.map(([ts, body, frag = 0]) => ({ ts, body, frag, th: Array.from(ts + body, () => r()) }));
   }
 
   // ---------- build the scale ----------
@@ -373,39 +381,77 @@ footer p{margin:0}
     tuner.setAttribute("aria-valuetext", `${f.toFixed(2)} megahertz, signal ${Math.round((locked ? 1 : s) * 100)} percent`);
     $("static").style.opacity = locked ? 0.06 : (0.55 - s * 0.4).toFixed(2);
 
+    if (locked && lockedId !== st.id) onLock(st);
+    if (!locked && lockedId) { lockedId = null; hush(); transcript.setAttribute("aria-hidden","true"); $("transcriptSr").hidden = false; }
+
     const clarity = locked ? 1.01 : s * 0.92;
     $("tapeName").textContent = s > 0.08 ? st.name : "unknown station";
     $("tapeState").textContent = locked ? "● locked" : s > 0.08 ? "fading in" : "no carrier";
-    transcript.replaceChildren(...st.text.map(({ ts, body, th }) => {
+    transcript.replaceChildren(...st.text.map(({ ts, body, th, frag }) => {
+      // the lost station gives up its broadcast one fragment per lock; later fragments stay buried in static
+      const lc = st.id !== "lost" ? clarity : frag < found ? 1.01 : (frag === found && !locked) ? clarity : -1;
       const p = document.createElement("p"), full = ts + body;
       let out = "";
       for (let i = 0; i < full.length; i++) {
         const c = full[i];
-        out += (c === " " || th[i] < clarity) ? c : GLYPHS[(Math.random() * GLYPHS.length) | 0];
+        out += (c === " " || th[i] < lc) ? c : GLYPHS[(Math.random() * GLYPHS.length) | 0];
       }
+      if (lc < 1) p.setAttribute("aria-hidden", "true");
       if (ts) { const t = document.createElement("span"); t.className = "ts"; t.textContent = out.slice(0, ts.length); p.append(t, out.slice(ts.length)); }
       else p.textContent = out;
       return p;
     }));
 
     const status = $("status");
-    if (locked) status.textContent = st.id === "home" ? "Home carrier locked. Press Enter to follow it." : st.id === "secret" ? "…that isn't a station we know." : "Signal locked · final broadcast recovered.";
-    else status.textContent = s > 0.6 ? "Voices under the static. Almost there." : s > 0.2 ? "Something faint. Keep tuning." : "Static. Keep tuning.";
-
-    if (locked && lockedId !== st.id) onLock(st);
-    if (!locked && lockedId) { lockedId = null; hush(); transcript.setAttribute("aria-hidden","true"); $("transcriptSr").hidden = false; }
+    const chase = st.id === "lost" && found > 0 && found < 3;
+    if (locked) status.textContent = st.id === "home" ? "Home carrier locked. Press Enter to follow it." : st.id === "secret" ? "…that isn't a station we know."
+      : found < 3 ? `Fragment ${found} of 3 recovered. The station is slipping — follow its trace on the waterfall.` : "All three fragments recovered · final broadcast restored.";
+    else status.textContent = (chase ? `Fragments ${found}/3 · ` : "") + (s > 0.6 ? "Voices under the static. Almost there." : s > 0.2 ? "Something faint. Keep tuning." : chase ? "It slipped away. Find its trace on the waterfall." : "Static. Keep tuning.");
     audioUpdate(s, locked);
+  }
+
+  // ---------- the chase: the dying station slips to a new frequency after each fragment ----------
+  let found = 0, t0 = null, assisted = false, hopRaf = 0;
+  const startClock = () => { if (t0 === null) t0 = performance.now(); };
+  function hop(){
+    const lost = STATIONS[0], from = target, to = hops[found];
+    const done = () => { target = to; lost.f = to; lost.name = `${callsign} · ${to.toFixed(2)} MHz`; if (reduce.matches) fillFall(); render(); };
+    if (reduce.matches) return done();
+    const ts = performance.now(), dur = 1800;
+    const step = (now) => {
+      const k = Math.min(1, (now - ts) / dur), e = k * k * (3 - 2 * k);
+      target = from + (to - from) * e; lost.f = target;
+      if (k < 1) hopRaf = requestAnimationFrame(step); else done();
+    };
+    hopRaf = requestAnimationFrame(step);
   }
 
   function onLock(st){
     lockedId = st.id;
     transcript.removeAttribute("aria-hidden");
     $("transcriptSr").hidden = true;
-    speak(st);
+    if (st.id === "lost" && found < 3) {
+      found++;
+      speak(st, st.lines.filter(l => l[2] === found - 1));
+      if (found < 3) {
+        textQ.length = 0; writeSpectrum(`${found}/3`, target, 0.9); lastWrite = performance.now();
+        $("live").textContent = `Fragment ${found} of 3 recovered. The station slipped to another frequency.`;
+        setTimeout(hop, reduce.matches ? 0 : 1100);
+        return;
+      }
+    } else speak(st);
     spectrumFor(st.id); lastWrite = performance.now();
-    $("live").textContent = st.id === "lost" ? "Signal locked. Final broadcast recovered." : `Locked onto ${st.name}.`;
+    $("live").textContent = st.id === "lost" ? "All three fragments recovered. Final broadcast restored." : `Locked onto ${st.name}.`;
     if (st.id === "lost" && !everLocked) {
       everLocked = true;
+      if (t0 !== null) {
+        const secs = (performance.now() - t0) / 1000;
+        let best = null;
+        try { best = +localStorage.getItem("rx404.best") || null; if (!assisted && (!best || secs < best)) { localStorage.setItem("rx404.best", secs.toFixed(1)); } } catch {}
+        $("score").textContent = assisted
+          ? `Recovered in ${secs.toFixed(1)} s with the scanner's help. Chase it by hand next time for a best time.`
+          : `Recovered by hand in ${secs.toFixed(1)} s.` + (best && best < secs ? ` Your best: ${best.toFixed(1)} s.` : " A new best on this receiver.");
+      }
       const ul = $("routes");
       const list = [ROUTES[0], ...(guess ? [guess] : []), ...ROUTES.slice(1).filter(r => r !== guess)];
       ul.replaceChildren(...list.map(r => { const li = document.createElement("li"), a = document.createElement("a"); a.href = BASE + r.path; a.textContent = r.name + " →"; li.append(a); return li; }));
@@ -470,11 +516,13 @@ footer p{margin:0}
   const shout = (s) => s.toUpperCase().slice(0, 26);
   function spectrumFor(id){
     textQ.length = 0;
-    if (id === "lost") { writeSpectrum(shout(programme === "untitled" ? "NOTHING AIRED" : programme), target, 1); writeSpectrum("HOME IS 4.04", target, 0.9); }
+    if (id === "lost" && found < 3) writeSpectrum(`${found}/3`, target, 0.9);
+    else if (id === "lost") { writeSpectrum(shout(programme === "untitled" ? "NOTHING AIRED" : programme), target, 1); writeSpectrum("HOME IS 4.04", target, 0.9); }
     else if (id === "home") writeSpectrum("HOME", HOME_F + 1.2, 1);
     else if (id === "secret") { writeSpectrum("17:17", SECRET_F, 1); writeSpectrum("HELLO, CURIOUS ONE", SECRET_F, 0.9); }
   }
-  for (let y = 0; y < FH; y++) fx.putImageData(fallRow(y * 40, reduce.matches), 0, y);
+  function fillFall(){ for (let y = 0; y < FH; y++) fx.putImageData(fallRow(y * 40, reduce.matches), 0, y); }
+  fillFall();
 
   // ---------- oscilloscope: noise becomes a clean carrier as you lock ----------
   const scope = $("scope"), sx = scope.getContext("2d");
@@ -510,17 +558,17 @@ footer p{margin:0}
 
   // ---------- the operator's voice (only with sound on) ----------
   let soundOn = false;
-  function speak(st){
+  function speak(st, lines){
     if (!soundOn || !("speechSynthesis" in window) || !st) return;
     speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(st.lines.map(l => l[1]).join(" ").replace(/ \/ /g, ", ").replace(/—/g, ""));
+    const u = new SpeechSynthesisUtterance((lines || st.lines).map(l => l[1]).join(" ").replace(/ \/ /g, ", ").replace(/—/g, ""));
     u.rate = 0.82; u.pitch = 0.5; u.volume = 0.85;
     speechSynthesis.speak(u);
   }
   const hush = () => { if ("speechSynthesis" in window) speechSynthesis.cancel(); };
 
   // ---------- controls ----------
-  tuner.addEventListener("input", () => { cancelScan(); render(); });
+  tuner.addEventListener("input", () => { startClock(); cancelScan(); render(); });
   tuner.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && lockedId === "home") { location.href = BASE; return; }
     if (e.shiftKey && (e.key === "ArrowLeft" || e.key === "ArrowRight" || e.key === "ArrowUp" || e.key === "ArrowDown")) {
@@ -543,6 +591,7 @@ footer p{margin:0}
   function cancelScan(){ if (scanRaf) { cancelAnimationFrame(scanRaf); scanRaf = 0; } }
   $("scan").addEventListener("click", () => {
     cancelScan();
+    startClock(); assisted = true;
     const from = +tuner.value, to = target + drift;
     if (reduce.matches) { tuner.value = to.toFixed(2); render(); tuner.focus(); return; }
     const dur = 2600 + Math.abs(to - from) * 60, t0 = performance.now();
